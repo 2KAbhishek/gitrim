@@ -26,6 +26,14 @@ Tool to trim accidentally pushed or obsolete files from git history.
 
 ## Installation
 
+### 🍺 Homebrew (macOS arm64 & Linux)
+
+```bash
+brew install 2KAbhishek/tap/gitrim
+```
+
+### 🛠️ From Source
+
 Clone this repo using:
 
 ```bash
