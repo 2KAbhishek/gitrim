@@ -132,22 +132,24 @@ function sel_repo
         local repos
         repos="$(find "$CWD" -maxdepth 3 -name ".git" -prune -exec dirname {} \; 2>/dev/null | sort -u)"
         if [ -n "$repos" ]; then
+            local q_script
+            printf -v q_script '%q' "$SCRIPT_PATH"
             local -a fzf_args=(
                 --ansi
                 --layout=reverse
-                --highlight-line
                 --prompt='󰉋 repo ❯ '
-                --preview="'$SCRIPT_PATH' --preview-repo {}"
+                --preview="$q_script --preview-repo {}"
                 --preview-window='right:60%:wrap:border-rounded'
-                --preview-label='  Status '
             )
             append_common_fzf_args fzf_args
             if fzf_at_least "0.77.0"; then
                 fzf_args+=(
+                    --highlight-line
+                    --preview-label='  Status '
                     --ghost='Select repository to trim...'
                     --footer-border=inline
                     --footer=' 󰌑 select · ^v size preview · Esc manual input '
-                    --preview2="'$SCRIPT_PATH' --preview-repo-size {}"
+                    --preview2="$q_script --preview-repo-size {}"
                     --preview2-window='40%:wrap:border-top'
                     --preview2-label=' 󰋊 Size '
                     --bind='ctrl-v:toggle-preview2'
@@ -199,27 +201,29 @@ function trim_file
 
     if command -v fzf &>/dev/null; then
         local history_files
-        history_files="$(git log --pretty=format: --name-only --all 2>/dev/null | sed '/^$/d' | sort -u)"
+        history_files="$(git -c core.quotepath=false log --pretty=format: --name-only --all 2>/dev/null | sed '/^$/d' | sort -u)"
         if [ -z "$history_files" ]; then
             echo -e "\u001b[33;1mNo files found in git history.\u001b[0m"
             return 0
         fi
+        local q_script
+        printf -v q_script '%q' "$SCRIPT_PATH"
         local -a fzf_args=(
             --ansi
             --layout=reverse
-            --highlight-line
             --prompt='✂ trim ❯ '
-            --preview="'$SCRIPT_PATH' --preview-file-history {}"
+            --preview="$q_script --preview-file-history {}"
             --preview-window='right:60%:wrap:border-rounded'
-            --preview-label=' 󰜘 History '
         )
         append_common_fzf_args fzf_args
         if fzf_at_least "0.77.0"; then
             fzf_args+=(
+                --highlight-line
+                --preview-label=' 󰜘 History '
                 --ghost='Pick file path to trim from git history...'
                 --footer-border=inline
                 --footer=' 󰌑 select · ^v content preview · Esc cancel '
-                --preview2="'$SCRIPT_PATH' --preview-file-content {}"
+                --preview2="$q_script --preview-file-content {}"
                 --preview2-window='40%:wrap:border-top'
                 --preview2-label=' 󰈙 Content '
                 --bind='ctrl-v:toggle-preview2'
@@ -238,10 +242,9 @@ function trim_file
         return 0
     fi
 
-    local qpath
-    printf -v qpath '%q' "$filepath"
+    local qpath="'${filepath//\'/\'\\\'\'}'"
     git filter-branch --tag-name-filter cat --index-filter \
-        "git rm -r --cached --ignore-unmatch $qpath" --prune-empty -f -- --all
+        "git rm -r --cached --ignore-unmatch -- $qpath" --prune-empty -f -- --all
 }
 
 # Remove trimmed files from local repo.
@@ -300,15 +303,15 @@ run_menu_choice() {
         ;;
     4)
         trim_file
-        read -r
+        read -r -p "Press Enter to continue..."
         ;;
     5)
         clean_files
-        read -r
+        read -r -p "Press Enter to continue..."
         ;;
     6)
         push_change
-        read -r
+        read -r -p "Press Enter to continue..."
         ;;
     0)
         bye
@@ -365,27 +368,28 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     while true; do
         if command -v fzf &>/dev/null; then
             actions=$'1\t󰉋 Select Repository\n2\t󰘬 Update Branches\n3\t󰋊 List Largest Files\n4\t✂ Trim Files from History\n5\t Clean Local Repo\n6\t Push Changes (force)\n0\t󰗼 Quit'
+            printf -v q_script '%q' "$SCRIPT_PATH"
             local_args=(
                 --ansi
                 --no-sort
                 --layout=reverse
                 --delimiter=$'\t'
                 --with-nth=2
-                --highlight-line
                 --prompt='✂ gitrim ❯ '
                 --header="Repo: $PWD"
-                --preview="'$SCRIPT_PATH' --preview-action {1}"
+                --preview="$q_script --preview-action {1}"
                 --preview-window='right:60%:wrap:border-rounded'
-                --preview-label='  Action '
             )
             append_common_fzf_args local_args
             if fzf_at_least "0.77.0"; then
                 local_args+=(
+                    --highlight-line
+                    --preview-label='  Action '
                     --accept-nth=1
                     --ghost='Pick a gitrim action...'
                     --footer-border=inline
                     --footer=' 󰌑 run · ^v repo status · Esc quit '
-                    --preview2="'$SCRIPT_PATH' --preview-status"
+                    --preview2="$q_script --preview-status"
                     --preview2-window='40%:wrap:border-top'
                     --preview2-label='  Repo Status '
                     --bind='ctrl-v:toggle-preview2'

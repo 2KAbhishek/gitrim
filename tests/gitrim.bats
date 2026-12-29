@@ -217,3 +217,64 @@ EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *"Wrong option"* ]]
 }
+
+@test "trim_file removes filenames starting with - and containing tabs" {
+    cd "$REPO_DIR"
+    local tab_file=$'tab\tname.txt'
+    echo "dash" >"./-weird.txt"
+    echo "tab" >"$tab_file"
+    git add -- "-weird.txt" "$tab_file"
+    git commit -qm "add special files"
+
+    mkdir -p "$TEST_TMPDIR/bin"
+    export PATH="$TEST_TMPDIR/bin:$PATH"
+    cat >"$TEST_TMPDIR/bin/fzf" <<'EOF'
+#!/usr/bin/env bash
+if [[ "${1:-}" == "--version" ]]; then
+    echo "0.77.0 (stub)"
+    exit 0
+fi
+cat >/dev/null
+printf '%s\n' "$STUB_PICK"
+EOF
+    chmod +x "$TEST_TMPDIR/bin/fzf"
+
+    run env STUB_PICK="-weird.txt" bash -c 'source "$1"; printf "y\n" | trim_file' _ "$GITRIM_SCRIPT"
+    [ "$status" -eq 0 ]
+    run git log --pretty=format: --name-only --branches --tags
+    [[ "$output" != *"-weird.txt"* ]]
+
+    run env STUB_PICK="$tab_file" bash -c 'source "$1"; printf "y\n" | trim_file' _ "$GITRIM_SCRIPT"
+    [ "$status" -eq 0 ]
+    run git -c core.quotepath=false log --pretty=format: --name-only --branches --tags
+    [[ "$output" != *"$tab_file"* ]]
+}
+
+@test "sel_repo omits --highlight-line and --preview-label on fzf < 0.77 and escapes single quotes" {
+    local target="$TEST_TMPDIR/repo's dir"
+    mkdir -p "$target"
+    git -C "$target" init -q
+    local args_log="$TEST_TMPDIR/gitrim_args.txt"
+    mkdir -p "$TEST_TMPDIR/bin"
+    cat >"$TEST_TMPDIR/bin/fzf" <<EOF
+#!/usr/bin/env bash
+if [[ "\${1:-}" == "--version" ]]; then
+    echo "0.50.0 (stub)"
+    exit 0
+fi
+printf '%s\n' "\$@" >"$args_log"
+cat >/dev/null
+echo "$target"
+EOF
+    chmod +x "$TEST_TMPDIR/bin/fzf"
+    export PATH="$TEST_TMPDIR/bin:$PATH"
+
+    CWD="$TEST_TMPDIR"
+    SCRIPT_PATH="/tmp/it's/gitrim.sh"
+    run sel_repo
+    [ "$status" -eq 0 ]
+    ! grep -q -- '--highlight-line' "$args_log"
+    ! grep -q -- '--preview-label=' "$args_log"
+    grep -q -- "it\\\\'s/gitrim.sh" "$args_log"
+}
+
