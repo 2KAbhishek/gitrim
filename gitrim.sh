@@ -56,11 +56,11 @@ append_common_fzf_args() {
 }
 
 append_footer_border() {
-    local -n _args="$1"
+    local -n _fargs="$1"
     if fzf_at_least "0.72.0"; then
-        _args+=(--footer-border=inline)
+        _fargs+=(--footer-border=inline)
     else
-        _args+=(--footer-border=line)
+        _fargs+=(--footer-border=line)
     fi
 }
 
@@ -82,7 +82,11 @@ preview_repo_size() {
     echo -e "\033[1;33m󰋊 Repository Size:\033[0m"
     git -C "$repo_dir" count-objects -vH 2>/dev/null || true
     echo
-    du -sh "$repo_dir/.git" "$repo_dir" 2>/dev/null || true
+    if command -v timeout &>/dev/null; then
+        timeout 1 du -sh "$repo_dir/.git" 2>/dev/null || true
+    else
+        du -sh "$repo_dir/.git" 2>/dev/null || true
+    fi
 }
 
 preview_file_content() {
