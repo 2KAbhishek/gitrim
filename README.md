@@ -45,8 +45,18 @@ ln -sfnv $PWD/gitrim.sh ~/Applications/bin
 
 ### Usage
 
-Run `gitrim` and you'll be asked to enter full path of the repo.
-After this you are presented a menu from where you can select the various commands to execute.
+Run `gitrim` to open the interactive `fzf` action menu (falls back to the classic numbered menu when `fzf` is not installed).
+
+- **Select Repository** uses an `fzf` repo picker with status and size (`--preview2` on `fzf 0.77+`) previews.
+- **Trim Files from History** uses an `fzf` picker over files in git history with history and file-content (`--preview2` on `fzf 0.77+`) previews.
+- **Safety confirmations:** Destructive actions (`Trim Files`, `Clean Local Repo`, and `Push Changes`) prompt `[y/N]` before running.
+- **Keybindings:** `Ctrl-v` toggles the secondary preview (`fzf 0.77+`).
+
+### Prerequisites
+
+- `git`
+- Optional: `fzf` (`0.77+` recommended for `--preview2` dual previews)
+- Optional: `dust` and `bat` for richer disk usage and file previews
 
 ### More Info
 
