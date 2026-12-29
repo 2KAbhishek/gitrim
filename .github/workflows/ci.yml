@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq bats git fzf
+          sudo apt-get install -y -qq bats git
 
       - name: Run bats tests
         run: bats --print-output-on-failure tests/
