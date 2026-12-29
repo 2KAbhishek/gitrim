@@ -47,20 +47,11 @@ confirm_action() {
 append_common_fzf_args() {
     local -n _args="$1"
     if ! fzf_has_user_color; then
-        if fzf_at_least "0.52.0"; then
-            _args+=(--color='hl:reverse,hl+:bold:reverse,selected-hl:reverse')
+        if fzf_at_least "0.77.0"; then
+            _args+=("--color=hl:reverse,hl+:bold:reverse,selected-hl:reverse")
         else
-            _args+=(--color='hl:reverse,hl+:bold:reverse')
+            _args+=("--color=hl:reverse,hl+:bold:reverse")
         fi
-    fi
-}
-
-append_footer_border() {
-    local -n _fargs="$1"
-    if fzf_at_least "0.72.0"; then
-        _fargs+=(--footer-border=inline)
-    else
-        _fargs+=(--footer-border=line)
     fi
 }
 
@@ -151,19 +142,11 @@ function sel_repo
                 --preview-label='  Status '
             )
             append_common_fzf_args fzf_args
-            if fzf_at_least "0.61.0"; then
-                fzf_args+=(--ghost='Select repository to trim...')
-            fi
-            if fzf_at_least "0.63.0"; then
-                fzf_args+=(--footer-border=inline)
-                if fzf_at_least "0.77.0"; then
-                    fzf_args+=(--footer=' 󰌑 select · ^v size preview · Esc manual input ')
-                else
-                    fzf_args+=(--footer=' 󰌑 select · Esc manual input ')
-                fi
-            fi
             if fzf_at_least "0.77.0"; then
                 fzf_args+=(
+                    --ghost='Select repository to trim...'
+                    --footer-border=inline
+                    --footer=' 󰌑 select · ^v size preview · Esc manual input '
                     --preview2="'$SCRIPT_PATH' --preview-repo-size {}"
                     --preview2-window='40%:wrap:border-top'
                     --preview2-label=' 󰋊 Size '
@@ -231,19 +214,11 @@ function trim_file
             --preview-label=' 󰜘 History '
         )
         append_common_fzf_args fzf_args
-        if fzf_at_least "0.61.0"; then
-            fzf_args+=(--ghost='Pick file path to trim from git history...')
-        fi
-        if fzf_at_least "0.63.0"; then
-            append_footer_border fzf_args
-            if fzf_at_least "0.77.0"; then
-                fzf_args+=(--footer=' 󰌑 select · ^v content preview · Esc cancel ')
-            else
-                fzf_args+=(--footer=' 󰌑 select · Esc cancel ')
-            fi
-        fi
         if fzf_at_least "0.77.0"; then
             fzf_args+=(
+                --ghost='Pick file path to trim from git history...'
+                --footer-border=inline
+                --footer=' 󰌑 select · ^v content preview · Esc cancel '
                 --preview2="'$SCRIPT_PATH' --preview-file-content {}"
                 --preview2-window='40%:wrap:border-top'
                 --preview2-label=' 󰈙 Content '
@@ -346,101 +321,93 @@ run_menu_choice() {
     esac
 }
 
-# Handle internal preview helper flags
-case "${1:-}" in
---preview-repo)
-    preview_repo "${2:-}"
-    exit 0
-    ;;
---preview-repo-size)
-    preview_repo_size "${2:-}"
-    exit 0
-    ;;
---preview-file-content)
-    preview_file_content "${2:-}"
-    exit 0
-    ;;
---preview-file-history)
-    preview_file_history "${2:-}"
-    exit 0
-    ;;
---preview-action)
-    preview_action_info "${2:-}"
-    exit 0
-    ;;
---preview-status)
-    preview_action_status
-    exit 0
-    ;;
--h | --help)
-    echo "gitrim: Trim unnecessary files from git history"
-    echo
-    echo "Usage: gitrim"
-    echo "Opens an interactive fzf action menu (falls back to a numbered menu if fzf is missing)."
-    echo
-    echo "Keybindings (in fzf mode):"
-    echo "  Ctrl-v   Toggle secondary preview (fzf 0.77+)"
-    echo "  Enter    Run selected action (destructive steps prompt [y/N])"
-    exit 0
-    ;;
-esac
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    # Handle internal preview helper flags
+    case "${1:-}" in
+    --preview-repo)
+        preview_repo "${2:-}"
+        exit 0
+        ;;
+    --preview-repo-size)
+        preview_repo_size "${2:-}"
+        exit 0
+        ;;
+    --preview-file-content)
+        preview_file_content "${2:-}"
+        exit 0
+        ;;
+    --preview-file-history)
+        preview_file_history "${2:-}"
+        exit 0
+        ;;
+    --preview-action)
+        preview_action_info "${2:-}"
+        exit 0
+        ;;
+    --preview-status)
+        preview_action_status
+        exit 0
+        ;;
+    -h | --help)
+        echo "gitrim: Trim unnecessary files from git history"
+        echo
+        echo "Usage: gitrim"
+        echo "Opens an interactive fzf action menu (falls back to a numbered menu if fzf is missing)."
+        echo
+        echo "Keybindings (in fzf mode):"
+        echo "  Ctrl-v   Toggle secondary preview (fzf 0.77+)"
+        echo "  Enter    Run selected action (destructive steps prompt [y/N])"
+        exit 0
+        ;;
+    esac
 
-# Infinite loop for menu
-while true; do
-    if command -v fzf &>/dev/null; then
-        actions=$'1\t󰉋 Select Repository\n2\t󰘬 Update Branches\n3\t󰋊 List Largest Files\n4\t✂ Trim Files from History\n5\t Clean Local Repo\n6\t Push Changes (force)\n0\t󰗼 Quit'
-        local_args=(
-            --ansi
-            --no-sort
-            --layout=reverse
-            --delimiter=$'\t'
-            --with-nth=2
-            --highlight-line
-            --prompt='✂ gitrim ❯ '
-            --header="Repo: $PWD"
-            --preview="'$SCRIPT_PATH' --preview-action {1}"
-            --preview-window='right:60%:wrap:border-rounded'
-            --preview-label='  Action '
-        )
-        append_common_fzf_args local_args
-        if fzf_at_least "0.60.0"; then
-            local_args+=(--accept-nth=1)
-        fi
-        if fzf_at_least "0.61.0"; then
-            local_args+=(--ghost='Pick a gitrim action...')
-        fi
-        if fzf_at_least "0.63.0"; then
-            append_footer_border local_args
-            if fzf_at_least "0.77.0"; then
-                local_args+=(--footer=' 󰌑 run · ^v repo status · Esc quit ')
-            else
-                local_args+=(--footer=' 󰌑 run · Esc quit ')
-            fi
-        fi
-        if fzf_at_least "0.77.0"; then
-            local_args+=(
-                --preview2="'$SCRIPT_PATH' --preview-status"
-                --preview2-window='40%:wrap:border-top'
-                --preview2-label='  Repo Status '
-                --bind='ctrl-v:toggle-preview2'
+    # Infinite loop for menu
+    while true; do
+        if command -v fzf &>/dev/null; then
+            actions=$'1\t󰉋 Select Repository\n2\t󰘬 Update Branches\n3\t󰋊 List Largest Files\n4\t✂ Trim Files from History\n5\t Clean Local Repo\n6\t Push Changes (force)\n0\t󰗼 Quit'
+            local_args=(
+                --ansi
+                --no-sort
+                --layout=reverse
+                --delimiter=$'\t'
+                --with-nth=2
+                --highlight-line
+                --prompt='✂ gitrim ❯ '
+                --header="Repo: $PWD"
+                --preview="'$SCRIPT_PATH' --preview-action {1}"
+                --preview-window='right:60%:wrap:border-rounded'
+                --preview-label='  Action '
             )
+            append_common_fzf_args local_args
+            if fzf_at_least "0.77.0"; then
+                local_args+=(
+                    --accept-nth=1
+                    --ghost='Pick a gitrim action...'
+                    --footer-border=inline
+                    --footer=' 󰌑 run · ^v repo status · Esc quit '
+                    --preview2="'$SCRIPT_PATH' --preview-status"
+                    --preview2-window='40%:wrap:border-top'
+                    --preview2-label='  Repo Status '
+                    --bind='ctrl-v:toggle-preview2'
+                )
+            fi
+            choice="$(printf '%s\n' "$actions" | fzf "${local_args[@]}")" || bye
+            choice="${choice%%$'\t'*}"
+            run_menu_choice "$choice"
+        else
+            clear
+            echo
+            echo -e " \e[7m Gitrim - Trim Git Repository \e[0m"
+            echo -e " \u001b[34;1m (1) Select Repository          (2) Update Branches \u001b[0m"
+            echo -e " \u001b[34;1m (3) List Largest Files         (4) Trim Files \u001b[0m"
+            echo -e " \u001b[34;1m (5) Clean Local Repo           (6) Push Changes  \u001b[0m"
+            echo -e " \u001b[31;1m (0) Quit \u001b[0m"
+            echo
+            echo -e "\e[1m For best results use the options sequentially per repository.\e[0m"
+            echo -en " \u001b[32;1m\u001b[4mSelect Option :\u001b[0m "
+            read -r choice
+            run_menu_choice "$choice"
         fi
-        choice="$(printf '%s\n' "$actions" | fzf "${local_args[@]}")" || bye
-        choice="${choice%%$'\t'*}"
-        run_menu_choice "$choice"
-    else
-        clear
-        echo
-        echo -e " \e[7m Gitrim - Trim Git Repository \e[0m"
-        echo -e " \u001b[34;1m (1) Select Repository          (2) Update Branches \u001b[0m"
-        echo -e " \u001b[34;1m (3) List Largest Files         (4) Trim Files \u001b[0m"
-        echo -e " \u001b[34;1m (5) Clean Local Repo           (6) Push Changes  \u001b[0m"
-        echo -e " \u001b[31;1m (0) Quit \u001b[0m"
-        echo
-        echo -e "\e[1m For best results use the options sequentially per repository.\e[0m"
-        echo -en " \u001b[32;1m\u001b[4mSelect Option :\u001b[0m "
-        read -r choice
-        run_menu_choice "$choice"
-    fi
-done
+    done
+fi
 
