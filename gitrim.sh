@@ -47,7 +47,20 @@ confirm_action() {
 append_common_fzf_args() {
     local -n _args="$1"
     if ! fzf_has_user_color; then
-        _args+=(--color='hl:reverse,hl+:bold:reverse,selected-hl:reverse')
+        if fzf_at_least "0.52.0"; then
+            _args+=(--color='hl:reverse,hl+:bold:reverse,selected-hl:reverse')
+        else
+            _args+=(--color='hl:reverse,hl+:bold:reverse')
+        fi
+    fi
+}
+
+append_footer_border() {
+    local -n _args="$1"
+    if fzf_at_least "0.72.0"; then
+        _args+=(--footer-border=inline)
+    else
+        _args+=(--footer-border=line)
     fi
 }
 
@@ -218,7 +231,7 @@ function trim_file
             fzf_args+=(--ghost='Pick file path to trim from git history...')
         fi
         if fzf_at_least "0.63.0"; then
-            fzf_args+=(--footer-border=inline)
+            append_footer_border fzf_args
             if fzf_at_least "0.77.0"; then
                 fzf_args+=(--footer=' 󰌑 select · ^v content preview · Esc cancel ')
             else
@@ -393,7 +406,7 @@ while true; do
             local_args+=(--ghost='Pick a gitrim action...')
         fi
         if fzf_at_least "0.63.0"; then
-            local_args+=(--footer-border=inline)
+            append_footer_border local_args
             if fzf_at_least "0.77.0"; then
                 local_args+=(--footer=' 󰌑 run · ^v repo status · Esc quit ')
             else
