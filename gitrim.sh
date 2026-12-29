@@ -143,7 +143,7 @@ function sel_repo
                 --highlight-line
                 --prompt='󰉋 repo ❯ '
                 --preview="'$SCRIPT_PATH' --preview-repo {}"
-                --preview-window='right:60%:wrap:border-left'
+                --preview-window='right:60%:wrap:border-rounded'
                 --preview-label='  Status '
             )
             append_common_fzf_args fzf_args
@@ -223,7 +223,7 @@ function trim_file
             --highlight-line
             --prompt='✂ trim ❯ '
             --preview="'$SCRIPT_PATH' --preview-file-history {}"
-            --preview-window='right:60%:wrap:border-left'
+            --preview-window='right:60%:wrap:border-rounded'
             --preview-label=' 󰜘 History '
         )
         append_common_fzf_args fzf_args
@@ -395,7 +395,7 @@ while true; do
             --prompt='✂ gitrim ❯ '
             --header="Repo: $PWD"
             --preview="'$SCRIPT_PATH' --preview-action {1}"
-            --preview-window='right:60%:wrap:border-left'
+            --preview-window='right:60%:wrap:border-rounded'
             --preview-label='  Action '
         )
         append_common_fzf_args local_args
