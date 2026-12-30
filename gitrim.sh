@@ -150,7 +150,7 @@ function sel_repo
                     --preview-label='  Status '
                     --ghost='Select repository to trim...'
                     --footer-border=inline
-                    --footer='󰌑  pick · ^v 󰋊 size · Esc 󰗼 manual'
+                    --footer='󰌑  pick · ^v 󰋊 size'
                     --preview2="$q_script --preview-repo-size {}"
                     --preview2-window='40%:wrap:border-rounded'
                     --preview2-label=' 󰋊 Size '
@@ -226,7 +226,7 @@ function trim_file
                 --preview-label=' 󰜘 History '
                 --ghost='Pick file path to trim from git history...'
                 --footer-border=inline
-                --footer='󰌑 ✂ trim · ^v 󰈙 file · Esc 󰗼 cancel'
+                --footer='󰌑 ✂ trim · ^v 󰈙 file'
                 --preview2="$q_script --preview-file-content {}"
                 --preview2-window='40%:wrap:border-rounded'
                 --preview2-label=' 󰈙 Content '
@@ -394,7 +394,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
                     --accept-nth=1
                     --ghost='Pick a gitrim action...'
                     --footer-border=inline
-                    --footer='󰌑  run · ^v  status · Esc 󰗼 quit'
+                    --footer='󰌑  run · ^v  status'
                     --preview2="$q_script --preview-status"
                     --preview2-window='40%:wrap:border-rounded'
                     --preview2-label='  Repo Status '
