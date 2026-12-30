@@ -145,12 +145,14 @@ function sel_repo
             if fzf_at_least "0.77.0"; then
                 fzf_args+=(
                     --highlight-line
+                    --list-border=rounded
+                    --list-label=' 󰉋 Repos '
                     --preview-label='  Status '
                     --ghost='Select repository to trim...'
                     --footer-border=inline
-                    --footer=' 󰌑 select · ^v size preview · Esc manual input '
+                    --footer='󰌑  pick · ^v 󰋊 size · Esc 󰗼 manual'
                     --preview2="$q_script --preview-repo-size {}"
-                    --preview2-window='40%:wrap:border-top'
+                    --preview2-window='40%:wrap:border-rounded'
                     --preview2-label=' 󰋊 Size '
                     --bind='ctrl-v:toggle-preview2'
                 )
@@ -219,12 +221,14 @@ function trim_file
         if fzf_at_least "0.77.0"; then
             fzf_args+=(
                 --highlight-line
+                --list-border=rounded
+                --list-label=' 󰜘 Files '
                 --preview-label=' 󰜘 History '
                 --ghost='Pick file path to trim from git history...'
                 --footer-border=inline
-                --footer=' 󰌑 select · ^v content preview · Esc cancel '
+                --footer='󰌑 ✂ trim · ^v 󰈙 file · Esc 󰗼 cancel'
                 --preview2="$q_script --preview-file-content {}"
-                --preview2-window='40%:wrap:border-top'
+                --preview2-window='40%:wrap:border-rounded'
                 --preview2-label=' 󰈙 Content '
                 --bind='ctrl-v:toggle-preview2'
             )
@@ -376,7 +380,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
                 --delimiter=$'\t'
                 --with-nth=2
                 --prompt='✂ gitrim ❯ '
-                --header="Repo: $PWD"
+                --header="󰉋 Repo: $PWD"
                 --preview="$q_script --preview-action {1}"
                 --preview-window='right:60%:wrap:border-rounded'
             )
@@ -384,13 +388,15 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
             if fzf_at_least "0.77.0"; then
                 local_args+=(
                     --highlight-line
+                    --list-border=rounded
+                    --list-label=' ✂ Actions '
                     --preview-label='  Action '
                     --accept-nth=1
                     --ghost='Pick a gitrim action...'
                     --footer-border=inline
-                    --footer=' 󰌑 run · ^v repo status · Esc quit '
+                    --footer='󰌑  run · ^v  status · Esc 󰗼 quit'
                     --preview2="$q_script --preview-status"
-                    --preview2-window='40%:wrap:border-top'
+                    --preview2-window='40%:wrap:border-rounded'
                     --preview2-label='  Repo Status '
                     --bind='ctrl-v:toggle-preview2'
                 )
